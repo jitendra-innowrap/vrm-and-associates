@@ -4,6 +4,7 @@ import { Upload, CheckCircle2, ArrowRight, Shield, Users, Star, Heart } from "lu
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import hexPattern from "@/assets/hex-pattern-DgAosZTo.png";
 import officeInteriorHero from "@/assets/office-interior-_0x9MCGU.jpg";
+import { toast } from "sonner";
 const officeInterior = "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80";
 
 function AnimatedSection({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
@@ -71,8 +72,10 @@ export default function CareersPage() {
     setIsSubmitting(true);
 
     const formSubmitData = new FormData();
-    formSubmitData.append("access_key", "YOUR_WEB3FORMS_ACCESS_KEY"); // Replace with your Web3Forms access key
+    formSubmitData.append("access_key", "22ef679b-f03d-4024-a7a3-32ba38ecb647"); // Web3Forms access key
     formSubmitData.append("subject", `New Job Application: ${formData.firstName} ${formData.lastName}`);
+    formSubmitData.append("from_name", `${formData.firstName} ${formData.lastName}`);
+    formSubmitData.append("replyto", formData.email);
     
     for (const key in formData) {
       formSubmitData.append(key, formData[key as keyof typeof formData]);
@@ -91,12 +94,15 @@ export default function CareersPage() {
       
       if (response.ok) {
         setSubmitted(true);
+        toast.success("Application submitted successfully!");
+      } else {
+        toast.error("Failed to submit application. Please try again.");
       }
     } catch (error) {
       console.error("Error submitting application", error);
+      toast.error("An error occurred. Please try again later.");
     } finally {
       setIsSubmitting(false);
-      setSubmitted(true); // Fallback so visually it works
     }
   };
 

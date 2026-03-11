@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, ArrowRight, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { toast } from "sonner";
 
 const footerLinks = {
   Pages: [
@@ -28,15 +29,45 @@ function GetInTouchForm() {
     name: "", email: "", phone: "", service: "", message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "22ef679b-f03d-4024-a7a3-32ba38ecb647", // Replace with your Web3Forms access key
+          subject: "New Enquiry from Footer Form",
+          from_name: formData.name,
+          replyto: formData.email,
+          ...formData
+        }),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        toast.success("Message sent successfully!");
+      } else {
+        toast.error("Failed to send message. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting form", error);
+      toast.error("An error occurred. Please try again later.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
     return (
-      <div className="py-12 text-center">
+      <div className="py-12 text-center fade-in">
         <span className="cyan-rule mx-auto mb-4" />
         <p className="font-display text-xl font-semibold text-obsidian mt-4">
           Thank you. We'll be in touch shortly.
@@ -96,10 +127,11 @@ function GetInTouchForm() {
       />
       <button
         type="submit"
-        className="group inline-flex items-center gap-3 px-7 py-3.5 bg-vault-cyan text-white font-display font-semibold text-sm tracking-wide rounded transition-all duration-200 hover:bg-cyan-600 hover:shadow-lg hover:shadow-vault-cyan/25"
+        disabled={isSubmitting}
+        className="group inline-flex items-center gap-3 px-7 py-3.5 bg-vault-cyan text-white font-display font-semibold text-sm tracking-wide rounded transition-all duration-200 hover:bg-cyan-600 hover:shadow-lg hover:shadow-vault-cyan/25 disabled:opacity-70 disabled:cursor-not-allowed"
       >
-        Send Enquiry
-        <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+        {isSubmitting ? "Sending..." : "Send Enquiry"}
+        {!isSubmitting && <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />}
       </button>
     </form>
   );

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, ArrowRight, MessageSquare } from "lucide-react";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import hexPattern from "@/assets/hex-pattern-DgAosZTo.png";
+import { toast } from "sonner";
 
 function AnimatedSection({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const { ref, inView } = useScrollReveal();
@@ -39,21 +40,25 @@ export default function ContactPage() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "YOUR_WEB3FORMS_ACCESS_KEY", // Replace with your Web3Forms access key
+          access_key: "22ef679b-f03d-4024-a7a3-32ba38ecb647", // Web3Forms access key
           subject: "New Contact Enquiry from VRM Website",
           from_name: formData.name,
+          replyto: formData.email,
           ...formData
         }),
       });
       
       if (response.ok) {
         setSubmitted(true);
+        toast.success("Enquiry sent successfully!");
+      } else {
+        toast.error("Failed to send enquiry. Please try again.");
       }
     } catch (error) {
       console.error("Error submitting form", error);
+      toast.error("An error occurred. Please try again later.");
     } finally {
       setIsSubmitting(false);
-      setSubmitted(true); // Fallback so user sees success anyway for this demo
     }
   };
 
@@ -319,10 +324,11 @@ export default function ContactPage() {
                     </div>
                     <button
                       type="submit"
-                      className="group w-full inline-flex items-center justify-center gap-3 px-8 py-4 bg-obsidian text-alabaster font-display font-semibold text-sm rounded-sm transition-all duration-200 hover:bg-vault-cyan hover:shadow-lg"
+                      disabled={isSubmitting}
+                      className="group w-full inline-flex items-center justify-center gap-3 px-8 py-4 bg-obsidian text-alabaster font-display font-semibold text-sm rounded-sm transition-all duration-200 hover:bg-vault-cyan hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      Send Message — We'll Respond in 24 Hours
-                      <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
+                      {isSubmitting ? "Sending Message..." : "Send Message — We'll Respond in 24 Hours"}
+                      {!isSubmitting && <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />}
                     </button>
                     <p className="font-body text-xs text-slate-light text-center">
                       Your information is kept strictly confidential per our privacy policy.
