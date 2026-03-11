@@ -85,7 +85,7 @@ const serviceCategories = [
       "Project Report & Bank Liaison",
       "Consultation for Private Equity Matters",
       "Term Loan & Working Capital Arrangement",
-      "Personal Financial Investment Planning",
+      "Personal Financial Investment Planning & Family Settlement Issues",
       "Certification & Accounting Advisory (IFRS)",
       "Business Set-up Advisory for Foreign Clients",
       "Wills and Partnership Deeds",
@@ -151,7 +151,8 @@ const serviceCategories = [
     items: [
       "Minimal Investment in Personnel",
       "Office Infrastructure for Day-to-Day Work & Meetings",
-      "Best Suited for Testing Market Feasibility",
+      "Best Suited for Clients Establishing Themselves in Gujarat",
+      "Ideal for Testing Market Feasibility",
       "Savings in Money, Time and Infrastructure Cost",
       "Full Statutory Compliance Management",
       "HR Services",

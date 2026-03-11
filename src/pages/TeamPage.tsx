@@ -26,7 +26,7 @@ function AnimatedSection({ children, className = "", delay = 0 }: { children: Re
 const teamMembers = [
   {
     name: "CA Virendra Mishra",
-    designation: "Founder & Managing Partner",
+    designation: "Founder & In-Charge",
     credentials: "B.Com., FCA",
     experience: "10+ Years",
     photo: caVirendra,
