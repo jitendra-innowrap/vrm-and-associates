@@ -71,25 +71,32 @@ export default function CareersPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const formSubmitData = new FormData();
-    formSubmitData.append("access_key", import.meta.env.VITE_WEB3FORMS_KEY);
-    formSubmitData.append("subject", `New Job Application: ${formData.firstName} ${formData.lastName}`);
-    formSubmitData.append("from_name", `${formData.firstName} ${formData.lastName}`);
-    formSubmitData.append("replyto", formData.email);
+    let attachmentBase64 = "";
+    let attachmentName = "";
     
-    for (const key in formData) {
-      formSubmitData.append(key, formData[key as keyof typeof formData]);
-    }
-    
-    const fileInput = fileInputRef.current;
-    if (fileInput && fileInput.files && fileInput.files[0]) {
-      formSubmitData.append("attachment", fileInput.files[0]);
+    if (fileInputRef.current?.files?.[0]) {
+      const file = fileInputRef.current.files[0];
+      attachmentName = file.name;
+      
+      attachmentBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(file);
+      });
     }
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/careers", {
         method: "POST",
-        body: formSubmitData,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...formData,
+          subject: `New Job Application: ${formData.firstName} ${formData.lastName}`,
+          attachmentBase64,
+          attachmentName
+        }),
       });
       
       if (response.ok) {
